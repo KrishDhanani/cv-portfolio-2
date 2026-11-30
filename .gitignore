@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Datasets and model weights (too big for git)
+data/**
+!data/*/
+!data/**/.gitkeep
+models/**
+!models/*/
+!models/**/.gitkeep
+*.pt
+*.pth
+*.onnx
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
