@@ -8,15 +8,15 @@ venv/
 .ipynb_checkpoints/
 
 # Datasets and model weights (too big for git)
-data/**
-!data/*/
-!data/**/.gitkeep
-models/**
-!models/*/
-!models/**/.gitkeep
-*.pt
-*.pth
-*.onnx
+#data/**
+#!data/*/
+#!data/**/.gitkeep
+#models/**
+#!models/*/
+#!models/**/.gitkeep
+#*.pt
+#*.pth
+#*.onnx
 
 # OS / editors
 .DS_Store
