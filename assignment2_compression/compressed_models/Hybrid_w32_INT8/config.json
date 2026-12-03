@@ -1,0 +1,20 @@
+{
+  "torch_version": "2.14.1+cu130",
+  "method": "Hybrid: distilled student, then simulated INT8 post-training quantization",
+  "distilled_model": "Distilled_w32_60ep",
+  "student_architecture": {
+    "width": 32,
+    "blocks": [
+      2,
+      2,
+      2,
+      2
+    ]
+  },
+  "calibration_images": 128,
+  "calibration_source": "train split, eval transform, seed 42",
+  "qconfig": "get_default_qat_qconfig_mapping('x86')",
+  "size_kb_method": "analytic: int8 weights + fp32 scale and bias per output channel",
+  "model_pt_contents": "state_dict of the fake-quant model (FP32 weights + quantization parameters)",
+  "input_size": 64
+}

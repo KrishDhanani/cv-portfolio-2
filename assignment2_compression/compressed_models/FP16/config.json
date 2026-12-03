@@ -1,0 +1,7 @@
+{
+  "torch_version": "2.14.1+cu130",
+  "method": "FP16 cast (model.half()), no retraining",
+  "dtype": "float16",
+  "base_checkpoint": "eurosat_resnet18_dense_student_checkpoint.pt",
+  "input_size": 224
+}

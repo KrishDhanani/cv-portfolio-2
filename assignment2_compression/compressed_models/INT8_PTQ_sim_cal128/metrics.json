@@ -1,0 +1,180 @@
+{
+  "val_accuracy": 0.9829629629629629,
+  "test_accuracy": 0.9814814814814815,
+  "test_per_class": {
+    "AnnualCrop": 0.9809322033898306,
+    "Forest": 0.995475113122172,
+    "HerbaceousVegetation": 0.9956331877729258,
+    "Highway": 0.989769820971867,
+    "Industrial": 0.9894179894179894,
+    "Pasture": 0.9431438127090301,
+    "PermanentCrop": 0.9472295514511874,
+    "Residential": 0.9977777777777778,
+    "River": 0.9706666666666667,
+    "SeaLake": 0.9876847290640394
+  },
+  "test_confusion": [
+    [
+      463,
+      0,
+      1,
+      2,
+      0,
+      1,
+      4,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      440,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      456,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      1,
+      387,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      374,
+      0,
+      0,
+      3,
+      0,
+      0
+    ],
+    [
+      2,
+      5,
+      6,
+      1,
+      0,
+      282,
+      1,
+      0,
+      2,
+      0
+    ],
+    [
+      7,
+      0,
+      10,
+      1,
+      1,
+      1,
+      359,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      449,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      7,
+      1,
+      2,
+      0,
+      0,
+      364,
+      1
+    ],
+    [
+      1,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      401
+    ]
+  ],
+  "params": 11181642,
+  "size_kb": 10947.765625,
+  "mmacs": 1813.566464,
+  "latency_cpu_ms": null,
+  "input_size": 224,
+  "note": "Simulated INT8 (fake quantization on GPU). Accuracy realistic, size analytic, latency not measured.",
+  "calibration_sweep_val_accuracy": {
+    "1": 0.9491358024691358,
+    "4": 0.9812345679012345,
+    "8": 0.9834567901234568,
+    "16": 0.9829629629629629,
+    "32": 0.9832098765432099,
+    "128": 0.9829629629629629,
+    "512": 0.9829629629629629
+  },
+  "prediction_flips_vs_fp32": 37,
+  "bytes_per_value": 1,
+  "peak_activation_kb": 980.0,
+  "input_kb": 147.0,
+  "device_estimates": {
+    "MAX78000": {
+      "est_latency_ms": 1813.566464,
+      "latency_ok_50ms": false,
+      "compute_budget_ok": false,
+      "weights_fit": false,
+      "activations_plus_input_fit_ram": false
+    },
+    "RaspberryPi5": {
+      "est_latency_ms": 181.3566464,
+      "latency_ok_50ms": false,
+      "compute_budget_ok": false,
+      "weights_fit": true,
+      "activations_plus_input_fit_ram": true
+    },
+    "JetsonOrinNano": {
+      "est_latency_ms": 1.813566464,
+      "latency_ok_50ms": true,
+      "compute_budget_ok": true,
+      "weights_fit": true,
+      "activations_plus_input_fit_ram": true
+    }
+  }
+}

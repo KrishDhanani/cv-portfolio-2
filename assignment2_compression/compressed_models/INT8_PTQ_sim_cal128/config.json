@@ -1,0 +1,12 @@
+{
+  "torch_version": "2.14.1+cu130",
+  "method": "Simulated INT8 post-training quantization (fake quantization, FX, observers calibrated then frozen)",
+  "qconfig": "get_default_qat_qconfig_mapping('x86')",
+  "calibration_images": 128,
+  "calibration_source": "train split, eval transform, seed 42, nested subsets",
+  "selection_rule": "128 chosen in advance; the calibration sweep shows differences within noise",
+  "size_kb_method": "analytic: int8 weights + fp32 scale and bias per output channel",
+  "model_pt_contents": "state_dict of the fake-quant model (FP32 weights + quantization parameters)",
+  "base_checkpoint": "eurosat_resnet18_dense_student_checkpoint.pt",
+  "input_size": 224
+}

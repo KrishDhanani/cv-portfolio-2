@@ -1,0 +1,23 @@
+{
+  "torch_version": "2.14.1+cu130",
+  "method": "Knowledge distillation (teacher: FP32 ResNet-18, student: smaller ResNet at 64x64)",
+  "student_architecture": {
+    "width": 32,
+    "blocks": [
+      2,
+      2,
+      2,
+      2
+    ]
+  },
+  "teacher": "eurosat_resnet18_dense_student_checkpoint.pt, fed the 64x64 image upsampled to 224x224",
+  "T": 4.0,
+  "alpha": 0.7,
+  "epochs": 30,
+  "optimizer": "AdamW, lr 2e-3 (one-cycle), weight decay 1e-4",
+  "augmentation": "flips, rotation 15 degrees",
+  "precision": "FP16 autocast on GPU",
+  "model_selection": "epoch with best validation accuracy",
+  "seed": 42,
+  "input_size": 64
+}
