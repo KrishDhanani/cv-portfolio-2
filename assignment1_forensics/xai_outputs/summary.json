@@ -1,0 +1,52 @@
+[
+  {
+    "image": "images/Cape_May_Warbler_0048_162915.jpg",
+    "prediction": "landbird",
+    "probabilities": {
+      "landbird": 0.9999798536300659,
+      "waterbird": 2.018992745433934e-05
+    },
+    "gradcam": "xai_outputs/Cape_May_Warbler_0048_162915_gradcam.png",
+    "gradient_input_proxy": "xai_outputs/Cape_May_Warbler_0048_162915_gradient_input.png"
+  },
+  {
+    "image": "images/Common_Tern_0067_149540.jpg",
+    "prediction": "waterbird",
+    "probabilities": {
+      "landbird": 1.7829641365096904e-05,
+      "waterbird": 0.9999821186065674
+    },
+    "gradcam": "xai_outputs/Common_Tern_0067_149540_gradcam.png",
+    "gradient_input_proxy": "xai_outputs/Common_Tern_0067_149540_gradient_input.png"
+  },
+  {
+    "image": "images/Slaty_Backed_Gull_0079_796020.jpg",
+    "prediction": "landbird",
+    "probabilities": {
+      "landbird": 0.956351101398468,
+      "waterbird": 0.04364883899688721
+    },
+    "gradcam": "xai_outputs/Slaty_Backed_Gull_0079_796020_gradcam.png",
+    "gradient_input_proxy": "xai_outputs/Slaty_Backed_Gull_0079_796020_gradient_input.png"
+  },
+  {
+    "image": "images/Sooty_Albatross_0036_796387.jpg",
+    "prediction": "landbird",
+    "probabilities": {
+      "landbird": 0.9536935091018677,
+      "waterbird": 0.046306438744068146
+    },
+    "gradcam": "xai_outputs/Sooty_Albatross_0036_796387_gradcam.png",
+    "gradient_input_proxy": "xai_outputs/Sooty_Albatross_0036_796387_gradient_input.png"
+  },
+  {
+    "image": "images/White_Pelican_0076_96427.jpg",
+    "prediction": "waterbird",
+    "probabilities": {
+      "landbird": 4.89721924168407e-06,
+      "waterbird": 0.9999951124191284
+    },
+    "gradcam": "xai_outputs/White_Pelican_0076_96427_gradcam.png",
+    "gradient_input_proxy": "xai_outputs/White_Pelican_0076_96427_gradient_input.png"
+  }
+]
