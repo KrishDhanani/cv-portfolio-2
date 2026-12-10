@@ -2,11 +2,13 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
+import csv
 from PIL import Image
 from torchvision import transforms
 import shap
 from waterbirds_model import CLASS_NAMES, load_model
 from matplotlib.patches import Rectangle
+from visual_xai import grad_cam       # Krish's (Member 2) Grad-CAM function
 
 HERE = Path(__file__).parent
 CHECKPOINT = HERE / "waterbirds_erm_resnet18_biased.pt"
@@ -116,6 +118,11 @@ def attribution_share(heatmap, mask):
     on_bird = positive[mask].sum()
     return on_bird / total, 1 - on_bird / total
 
+def gradcam_heatmap(model, image_tensor, class_id):
+    """Grad-CAM map (224x224, values 0..1) for one image, using Krish's function."""
+    heatmap, _ = grad_cam(model, image_tensor.unsqueeze(0), model.layer4[-1], class_id)
+    return heatmap
+
 if __name__ == "__main__":
     model = load_model(CHECKPOINT, DEVICE)
     names = list(CUSTOMER_IMAGES)
@@ -162,3 +169,27 @@ for i, name in enumerate(names):
     bird_share, bg_share = attribution_share(heatmap, mask)
     print(f"{name.split('_0')[0]:20s}  {CLASS_NAMES[pred]:9s}  {mask.mean():8.0%}  "
     f"{bird_share:15.0%}  {bg_share:21.0%}")
+
+rows = []
+print("\nImage                 Pred       Bird area   SHAP: bird / bg   Grad-CAM: bird / bg")
+for i, name in enumerate(names):
+        pred = int(probs[i].argmax())
+        mask = make_box_mask(BIRD_BOXES[name])
+
+        shap_bird, shap_bg = attribution_share(shap_to_heatmap(shap_values, i, pred), mask)
+        cam_bird, cam_bg = attribution_share(gradcam_heatmap(model, batch[i], pred), mask)
+
+        print(f"{name.split('_0')[0]:20s}  {CLASS_NAMES[pred]:9s}  {mask.mean():8.0%}   "
+              f"{shap_bird:6.0%} / {shap_bg:4.0%}     {cam_bird:6.0%} / {cam_bg:4.0%}")
+        rows.append({
+            "image": name, "truth": CLASS_NAMES[CUSTOMER_IMAGES[name]], "prediction": CLASS_NAMES[pred],
+            "confidence": round(float(probs[i][pred]), 4), "bird_area": round(float(mask.mean()), 3),
+            "shap_bird_share": round(float(shap_bird), 3), "shap_background_share": round(float(shap_bg), 3),
+            "gradcam_bird_share": round(float(cam_bird), 3), "gradcam_background_share": round(float(cam_bg), 3),
+        })
+
+with open(OUT_DIR / "evidence_shares.csv", "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+print("\nSaved table to", OUT_DIR / "evidence_shares.csv")
