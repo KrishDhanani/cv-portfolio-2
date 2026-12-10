@@ -1,6 +1,6 @@
 image,truth,prediction,confidence,bird_area,shap_bird_share,shap_background_share,gradcam_bird_share,gradcam_background_share
-Cape_May_Warbler_0048_162915.jpg,landbird,landbird,1.0,0.414,0.572,0.428,0.654,0.346
+Cape_May_Warbler_0048_162915.jpg,landbird,landbird,1.0,0.456,0.605,0.395,0.72,0.28
 Common_Tern_0067_149540.jpg,waterbird,waterbird,1.0,0.682,0.795,0.205,0.871,0.129
-Slaty_Backed_Gull_0079_796020.jpg,waterbird,landbird,0.9564,0.382,0.592,0.408,0.666,0.334
+Slaty_Backed_Gull_0079_796020.jpg,waterbird,landbird,0.9564,0.429,0.63,0.37,0.762,0.238
 Sooty_Albatross_0036_796387.jpg,waterbird,landbird,0.9537,0.52,0.646,0.354,0.743,0.257
 White_Pelican_0076_96427.jpg,waterbird,waterbird,1.0,0.603,0.808,0.192,0.873,0.127

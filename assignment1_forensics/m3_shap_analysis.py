@@ -1,14 +1,22 @@
+"""Member 3 (Assignment 1): SHAP + bird vs. background evidence shares.
+
+Run from assignment1_forensics/:
+    python m3_shap_analysis.py
+"""
+
+import csv
 from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
+import shap
 import torch
-import csv
+from matplotlib.patches import Rectangle
 from PIL import Image
 from torchvision import transforms
-import shap
+
+from visual_xai import grad_cam  # Krish's (Member 2) Grad-CAM function
 from waterbirds_model import CLASS_NAMES, load_model
-from matplotlib.patches import Rectangle
-from visual_xai import grad_cam       # Krish's (Member 2) Grad-CAM function
 
 HERE = Path(__file__).parent
 CHECKPOINT = HERE / "waterbirds_erm_resnet18_biased.pt"
@@ -37,12 +45,13 @@ CUSTOMER_IMAGES = {
 
 # Rough box around each bird in the 224x224 crop: (x_min, y_min, x_max, y_max)
 BIRD_BOXES = {
-    "Cape_May_Warbler_0048_162915.jpg": (35, 45, 224, 155),
+    "Cape_May_Warbler_0048_162915.jpg": (25, 50, 224, 165),
     "Common_Tern_0067_149540.jpg": (10, 5, 200, 185),
-    "Slaty_Backed_Gull_0079_796020.jpg": (85, 40, 224, 178),
+    "Slaty_Backed_Gull_0079_796020.jpg": (85, 40, 224, 195),
     "Sooty_Albatross_0036_796387.jpg": (55, 15, 200, 195),
     "White_Pelican_0076_96427.jpg": (0, 15, 224, 150),
 }
+
 
 def load_images(names):
     """Load images: returns (list of 224x224 PIL images for plotting, tensor batch for the model)."""
@@ -53,6 +62,7 @@ def load_images(names):
         pil_images.append(transforms.CenterCrop(224)(transforms.Resize(256)(img)))
     return pil_images, torch.stack(tensors)
 
+
 def load_background():
     """Reference images for SHAP: the 16 extra bird images in images/extra_images/."""
     paths = sorted((IMAGE_DIR / "extra_images").glob("*.jpg"))
@@ -62,15 +72,22 @@ def load_background():
 def compute_shap(model, background, images, nsamples=200):
     """SHAP values with GradientExplainer.
     Returns an array of shape (n_images, 3, 224, 224, 2): one value per pixel, channel and class."""
-    for module in model.modules():              # avoid in-place ReLU problems
+    for module in model.modules():  # avoid in-place ReLU problems
         if isinstance(module, torch.nn.ReLU):
             module.inplace = False
     explainer = shap.GradientExplainer(model, background)
     return np.array(explainer.shap_values(images, nsamples=nsamples))
 
+
 def shap_to_heatmap(shap_values, image_idx, class_id):
     """One 224x224 map for one image and one class: sum the SHAP values over the 3 color channels."""
     return shap_values[image_idx, :, :, :, class_id].sum(axis=0)
+
+
+def gradcam_heatmap(model, image_tensor, class_id):
+    """Grad-CAM map (224x224, values 0..1) for one image, using Krish's function."""
+    heatmap, _ = grad_cam(model, image_tensor.unsqueeze(0), model.layer4[-1], class_id)
+    return heatmap
 
 
 def plot_shap(pil_image, heatmap, title, out_path):
@@ -90,6 +107,7 @@ def plot_shap(pil_image, heatmap, title, out_path):
     fig.savefig(out_path, dpi=150)
     plt.close(fig)
 
+
 def plot_boxes(pil_images, names, out_path):
     """Draw each bird box on its image, to check the boxes are correct."""
     fig, axes = plt.subplots(1, len(names), figsize=(4 * len(names), 4))
@@ -102,6 +120,7 @@ def plot_boxes(pil_images, names, out_path):
     fig.tight_layout()
     fig.savefig(out_path, dpi=120)
     plt.close(fig)
+
 
 def make_box_mask(box, size=224):
     """True inside the bird box, False outside (background)."""
@@ -118,12 +137,9 @@ def attribution_share(heatmap, mask):
     on_bird = positive[mask].sum()
     return on_bird / total, 1 - on_bird / total
 
-def gradcam_heatmap(model, image_tensor, class_id):
-    """Grad-CAM map (224x224, values 0..1) for one image, using Krish's function."""
-    heatmap, _ = grad_cam(model, image_tensor.unsqueeze(0), model.layer4[-1], class_id)
-    return heatmap
 
 if __name__ == "__main__":
+    # 1. Model + images + predictions
     model = load_model(CHECKPOINT, DEVICE)
     names = list(CUSTOMER_IMAGES)
     pil_images, batch = load_images(names)
@@ -138,19 +154,21 @@ if __name__ == "__main__":
         mark = "OK " if pred == truth else "WRONG"
         print(f"{mark} {name:40s} truth={CLASS_NAMES[truth]:9s} pred={CLASS_NAMES[pred]:9s} ({p[pred]:.1%})")
 
-        background = load_background()
+    # 2. SHAP values (computed once, then loaded from file)
+    background = load_background()
     print("Background images:", tuple(background.shape))
 
     OUT_DIR.mkdir(exist_ok=True)
     shap_file = OUT_DIR / "shap_values.npy"
     if shap_file.exists():
-        shap_values = np.load(shap_file)          # reuse saved result (fast)
+        shap_values = np.load(shap_file)  # reuse saved result (fast)
         print("Loaded saved SHAP values")
     else:
         shap_values = compute_shap(model, background, batch)
         np.save(shap_file, shap_values)
         print("Computed and saved SHAP values")
 
+    # 3. Figures: SHAP maps + box check
     for i, name in enumerate(names):
         pred = int(probs[i].argmax())
         truth = CUSTOMER_IMAGES[name]
@@ -159,20 +177,13 @@ if __name__ == "__main__":
         plot_shap(pil_images[i], heatmap, title, OUT_DIR / f"{Path(name).stem}_shap.png")
     print("Saved 5 SHAP figures to", OUT_DIR)
 
-plot_boxes(pil_images, names, OUT_DIR / "bird_boxes_check.png")
+    plot_boxes(pil_images, names, OUT_DIR / "bird_boxes_check.png")
+    print("Saved box check to", OUT_DIR / "bird_boxes_check.png")
 
-print("\nImage                 Pred       Bird area  Evidence on bird  Evidence on background")
-for i, name in enumerate(names):
-    pred = int(probs[i].argmax())
-    mask = make_box_mask(BIRD_BOXES[name])
-    heatmap = shap_to_heatmap(shap_values, i, pred)
-    bird_share, bg_share = attribution_share(heatmap, mask)
-    print(f"{name.split('_0')[0]:20s}  {CLASS_NAMES[pred]:9s}  {mask.mean():8.0%}  "
-    f"{bird_share:15.0%}  {bg_share:21.0%}")
-
-rows = []
-print("\nImage                 Pred       Bird area   SHAP: bird / bg   Grad-CAM: bird / bg")
-for i, name in enumerate(names):
+    # 4. Evidence shares: SHAP and Grad-CAM, bird vs. background
+    rows = []
+    print("\nImage                 Pred       Bird area   SHAP: bird / bg   Grad-CAM: bird / bg")
+    for i, name in enumerate(names):
         pred = int(probs[i].argmax())
         mask = make_box_mask(BIRD_BOXES[name])
 
@@ -182,14 +193,20 @@ for i, name in enumerate(names):
         print(f"{name.split('_0')[0]:20s}  {CLASS_NAMES[pred]:9s}  {mask.mean():8.0%}   "
               f"{shap_bird:6.0%} / {shap_bg:4.0%}     {cam_bird:6.0%} / {cam_bg:4.0%}")
         rows.append({
-            "image": name, "truth": CLASS_NAMES[CUSTOMER_IMAGES[name]], "prediction": CLASS_NAMES[pred],
-            "confidence": round(float(probs[i][pred]), 4), "bird_area": round(float(mask.mean()), 3),
-            "shap_bird_share": round(float(shap_bird), 3), "shap_background_share": round(float(shap_bg), 3),
-            "gradcam_bird_share": round(float(cam_bird), 3), "gradcam_background_share": round(float(cam_bg), 3),
+            "image": name,
+            "truth": CLASS_NAMES[CUSTOMER_IMAGES[name]],
+            "prediction": CLASS_NAMES[pred],
+            "confidence": round(float(probs[i][pred]), 4),
+            "bird_area": round(float(mask.mean()), 3),
+            "shap_bird_share": round(float(shap_bird), 3),
+            "shap_background_share": round(float(shap_bg), 3),
+            "gradcam_bird_share": round(float(cam_bird), 3),
+            "gradcam_background_share": round(float(cam_bg), 3),
         })
 
-with open(OUT_DIR / "evidence_shares.csv", "w", newline="") as f:
+    # 5. Save the table for Member 4 and the slides
+    with open(OUT_DIR / "evidence_shares.csv", "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=rows[0].keys())
         writer.writeheader()
         writer.writerows(rows)
-print("\nSaved table to", OUT_DIR / "evidence_shares.csv")
+    print("\nSaved table to", OUT_DIR / "evidence_shares.csv")
