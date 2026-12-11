@@ -10,8 +10,14 @@
       "pruned_test_accuracy": 98.37037037037037,
       "accuracy_change_points": -0.07407407407407618,
       "conv_weight_sparsity": 0.30000003582010853,
+      "params": 11181642,
+      "parameter_reduction_fraction": 0.0,
+      "mmacs": 1821.669898,
+      "mac_reduction_fraction": 0.0,
       "serialized_state_dict_kb": 43755.1982421875,
       "serialized_pruned_wrapper_kb": 87382.4794921875,
+      "latency_cpu_ms": 15.023268799814105,
+      "latency_reduction_fraction": -0.057708669800355716,
       "note": "Unstructured zeros reduce compute only with sparse-kernel support; dense file size does not shrink."
     }
   ]

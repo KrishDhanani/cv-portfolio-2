@@ -3,10 +3,12 @@ from pathlib import Path
 import argparse
 import copy
 import json
+import time
 
 import torch
 import torch.nn as nn
 import torch.nn.utils.prune as prune
+import torch_pruning as tp
 
 from m3_load_models import load_baseline, get_test_loader
 
@@ -44,6 +46,26 @@ def serialized_size_kb(model):
     return size
 
 
+@torch.inference_mode()
+def latency_ms(model, image_size=224, runs=20):
+    model.eval()
+    images = torch.zeros(1, 3, image_size, image_size)
+    for _ in range(5):
+        model(images)
+    timings = []
+    for _ in range(runs):
+        start = time.perf_counter()
+        model(images)
+        timings.append((time.perf_counter() - start) * 1000)
+    return sum(timings) / len(timings)
+
+
+def model_stats(model, image_size=224):
+    example = torch.zeros(1, 3, image_size, image_size)
+    macs, params = tp.utils.count_ops_and_params(model, example)
+    return int(params), int(macs), latency_ms(model, image_size)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--amounts", nargs="+", type=float, default=[0.10, 0.30, 0.50])
@@ -56,7 +78,9 @@ def main():
     model, checkpoint = load_baseline()
     loader = get_test_loader(checkpoint, image_size=224)
     baseline_acc = evaluate(model, loader, args.max_batches)
-    print(f"Baseline accuracy: {baseline_acc:.2f}%")
+    baseline_params, baseline_macs, baseline_latency = model_stats(model)
+    print(f"Baseline accuracy: {baseline_acc:.2f}% | {baseline_params:,} params | "
+          f"{baseline_macs / 1e6:.1f} MMAC | {baseline_latency:.2f} ms")
 
     summary = {
         "baseline_test_accuracy": baseline_acc,
@@ -73,6 +97,7 @@ def main():
         prune.global_unstructured(parameters, prune.L1Unstructured, amount=amount)
         sparsity = conv_sparsity(parameters)
         accuracy = evaluate(pruned, loader, args.max_batches)
+        params, macs, latency = model_stats(pruned)
         before_remove_size = serialized_size_kb(pruned)
         for module, name in parameters:
             prune.remove(module, name)
@@ -89,8 +114,14 @@ def main():
             "pruned_test_accuracy": accuracy,
             "accuracy_change_points": accuracy - baseline_acc,
             "conv_weight_sparsity": sparsity,
+            "params": params,
+            "parameter_reduction_fraction": 1 - params / baseline_params,
+            "mmacs": macs / 1e6,
+            "mac_reduction_fraction": 1 - macs / baseline_macs,
             "serialized_state_dict_kb": after_remove_size,
             "serialized_pruned_wrapper_kb": before_remove_size,
+            "latency_cpu_ms": latency,
+            "latency_reduction_fraction": 1 - latency / baseline_latency,
             "note": "Unstructured zeros reduce compute only with sparse-kernel support; dense file size does not shrink.",
         }
         (folder / "metrics.json").write_text(json.dumps(result, indent=2))
