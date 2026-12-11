@@ -1,0 +1,21 @@
+{
+  "method": "structured channel pruning",
+  "tool": "torch-pruning MagnitudePruner",
+  "target_pruning_ratio": 0.7,
+  "baseline_test_accuracy": 98.44444444444444,
+  "immediate_post_pruning_test_accuracy": 7.506172839506172,
+  "pruned_test_accuracy": 93.20987654320987,
+  "accuracy_change_points": -5.23456790123457,
+  "best_finetune_val_accuracy": 93.11111111111111,
+  "finetune_epochs": 5,
+  "finetune_learning_rate": 0.0001,
+  "params": 999552,
+  "parameter_reduction_fraction": 0.9106077622588883,
+  "mmacs": 187.320798,
+  "mac_reduction_fraction": 0.8971708330880044,
+  "serialized_state_dict_kb": 3950.5107421875,
+  "latency_cpu_ms": 6.223462450543593,
+  "latency_reduction_fraction": 0.571420892428947,
+  "input_size": 224,
+  "note": "Channels and dependent layers are physically removed; actual speed depends on runtime and hardware."
+}
